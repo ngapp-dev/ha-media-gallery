@@ -9,6 +9,7 @@ import {
   filterMedia,
   nextMediaFilter,
 } from "../../src/domain/filters.js";
+import { deepLinkedPhoto } from "../../src/domain/deep-link.js";
 import {
   isFolderItem,
   isImageItem,
@@ -72,6 +73,39 @@ describe("configuration domain", () => {
 });
 
 describe("media and filter domain", () => {
+  it("builds safe Media Source ids for deep-linked photos", () => {
+    const rootId = "media-source://media_source/local/security/";
+    expect(deepLinkedPhoto(rootId, "Терраса/Новая папка/photo 1.jpg")).toEqual({
+      mediaContentId:
+        "media-source://media_source/local/security/Терраса/Новая папка/photo 1.jpg",
+      parentMediaContentId:
+        "media-source://media_source/local/security/Терраса/Новая папка",
+    });
+    expect(deepLinkedPhoto(rootId, "photo.jpg")).toEqual({
+      mediaContentId: "media-source://media_source/local/security/photo.jpg",
+      parentMediaContentId: "media-source://media_source/local/security",
+    });
+    expect(deepLinkedPhoto(rootId, "100% photo.jpg")?.mediaContentId).toBe(
+      "media-source://media_source/local/security/100% photo.jpg"
+    );
+  });
+
+  it("rejects invalid and traversing deep-link paths", () => {
+    const rootId = "media-source://media_source/local/security";
+    expect(deepLinkedPhoto(rootId, null)).toBeNull();
+    expect(deepLinkedPhoto(rootId, "")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "/photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "folder//photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "../photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "%2e%2e/photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "%252e%252e/photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "folder%2fother/photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "folder/./photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "folder\\photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto(rootId, "folder/\u0000photo.jpg")).toBeNull();
+    expect(deepLinkedPhoto("/media/security", "photo.jpg")).toBeNull();
+  });
+
   it("classifies media source items", () => {
     expect(isImageItem(image("a"))).toBe(true);
     expect(isVideoItem(video("b"))).toBe(true);

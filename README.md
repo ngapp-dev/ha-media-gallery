@@ -22,6 +22,7 @@ Uses the built-in [Media Source](https://www.home-assistant.io/integrations/medi
 - Search by file or folder name
 - Filter by images, videos, or both
 - Lightbox for full-screen viewing
+- Deep links that open a specific image in the lightbox
 - Pinch / scroll zoom and drag to pan (images)
 - Slideshow (current folder, or recursive across subfolders)
 - Sequential or random slideshow order
@@ -58,7 +59,7 @@ Use a path that exists on your Home Assistant host (for example `/media`, or ano
 
 1. Open **HACS** → **Frontend**.
 2. Open the menu (three dots) → **Custom repositories**.
-3. Add `https://github.com/gurroz/ha-media-gallery` as type **Dashboard**.
+3. Add `https://github.com/ngapp-dev/ha-media-gallery` as type **Dashboard**.
 4. Search for **HA Media Gallery** and download it.
 5. Restart Home Assistant, or hard-refresh the browser (`Ctrl`+`Shift`+`R` / `Cmd`+`Shift`+`R`).
 
@@ -134,6 +135,33 @@ slideshow_interval: 8
 slideshow_order: random
 ```
 
+### Open a photo from a URL
+
+Add a `photo` query parameter to the dashboard URL. Its value is a path
+relative to the card's `media_content_id`:
+
+```text
+/ui-lovelace-minimalist/security?photo=Терраса/2026-12-07_22-15-00_01.jpg
+```
+
+The card browses the photo's parent folder and resolves the image through Home
+Assistant Media Source, so protected local media does not need to be exposed
+under `/local`. Cyrillic, spaces, URL-encoded characters, and nested folders
+are supported. The lightbox includes the other images in the same folder for
+previous/next navigation. Invalid paths and photos that no longer exist are
+ignored safely.
+
+For a Home Assistant Companion App notification, URL-encode each dynamic path
+segment independently:
+
+```yaml
+clickAction: "/ui-lovelace-minimalist/security?photo={{ door_name | urlencode }}/{{ filename | urlencode }}"
+```
+
+Android's Back button closes the lightbox first and leaves the gallery open.
+Closing the lightbox does not immediately reopen the same photo; opening a new
+notification, including one for the same photo, opens it again.
+
 ## Usage
 
 | Control | Action |
@@ -167,7 +195,7 @@ The file uses a container or codec your browser cannot decode. Download it to co
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
@@ -180,14 +208,14 @@ npm run typecheck
 
 ## Support
 
-- [Issues](https://github.com/gurroz/ha-media-gallery/issues)
+- [Issues](https://github.com/ngapp-dev/ha-media-gallery/issues)
 - [Ko-fi](https://ko-fi.com/gurroz)
 
 ## License
 
 [MIT](LICENSE)
 
-[releases-shield]: https://img.shields.io/github/v/release/gurroz/ha-media-gallery.svg?style=for-the-badge
-[releases]: https://github.com/gurroz/ha-media-gallery/releases
-[license-shield]: https://img.shields.io/github/license/gurroz/ha-media-gallery.svg?style=for-the-badge
-[license]: https://github.com/gurroz/ha-media-gallery/blob/main/LICENSE
+[releases-shield]: https://img.shields.io/github/v/release/ngapp-dev/ha-media-gallery.svg?style=for-the-badge
+[releases]: https://github.com/ngapp-dev/ha-media-gallery/releases
+[license-shield]: https://img.shields.io/github/license/ngapp-dev/ha-media-gallery.svg?style=for-the-badge
+[license]: https://github.com/ngapp-dev/ha-media-gallery/blob/main/LICENSE

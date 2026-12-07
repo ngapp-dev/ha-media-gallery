@@ -1,11 +1,11 @@
 {
   "name": "ha-media-gallery",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Gallery frontend for Home Assistant - installable via HACS",
   "repository": {
     "type": "git",
-    "url": "git@github.com:gurroz/ha-media-gallery.git"
+    "url": "https://github.com/ngapp-dev/ha-media-gallery.git"
   },
   "keywords": [
     "home-assistant",
